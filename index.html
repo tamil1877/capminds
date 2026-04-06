@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapMinds - Appointment Calendar</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="wrapper">
+
+        <!-- header section -->
+        <div class="top-bar">
+            <div class="brand">
+                <div class="diamond-icon"></div>
+                <span>CAPMINDS</span>
+            </div>
+            <button class="book-btn" onclick="openBookingModal()">+ Book Appointment</button>
+        </div>
+
+        <div class="content-area">
+
+            <!-- left sidebar -->
+            <div class="left-sidebar" id="leftSidebar">
+                <button class="collapse-btn" id="collapseBtn" onclick="toggleSidebar()">&#171;</button>
+                <div class="menu-item active" id="menuCal" onclick="showCalendar()">
+                    <span class="menu-icon">&#128197;</span>
+                    <span class="menu-text">Calendar</span>
+                </div>
+                <div class="menu-item" id="menuDash" onclick="showDashboard()">
+                    <span class="menu-icon">&#9783;</span>
+                    <span class="menu-text">Dashboard</span>
+                </div>
+            </div>
+
+            <!-- main area -->
+            <div class="page-content" id="pageContent">
+
+                <!-- calendar page -->
+                <div id="calPage">
+                    <div class="cal-topbar">
+                        <div class="month-nav">
+                            <button onclick="prevMonth()">&#8249;</button>
+                            <span id="monthTitle">January 2023</span>
+                            <button onclick="nextMonth()">&#8250;</button>
+                        </div>
+                        <div class="doc-label" id="docNameLabel">Tamilselvan N</div>
+                        <div class="cal-actions">
+                            <button onclick="jumpToToday()">Today</button>
+                            <span class="view-txt">Month</span>
+                        </div>
+                    </div>
+
+                    <!-- calendar grid builds here -->
+                    <div class="grid-wrap">
+                        <div class="day-headers" id="dayHeaders"></div>
+                        <div class="days-grid" id="daysGrid"></div>
+                    </div>
+                </div>
+
+                <!-- dashboard page -->
+                <div id="dashPage" style="display:none">
+                    <div class="dash-container">
+                        <h2 class="dash-heading">Practice Dashboard</h2>
+
+                        <!-- search and filter row -->
+                        <div class="filter-row">
+                            <div class="input-with-icon">
+                                <span>&#128269;</span>
+                                <input type="text" id="searchPatient" placeholder="Patient Search" oninput="filterTable()">
+                            </div>
+                            <div class="input-with-icon">
+                                <span>&#128269;</span>
+                                <input type="text" id="searchDoctor" placeholder="Doctor Search" oninput="filterTable()">
+                            </div>
+                            <div class="date-filter">
+                                <input type="date" id="fromDate" onchange="filterTable()">
+                                <span>&mdash;</span>
+                                <input type="date" id="toDate" onchange="filterTable()">
+                            </div>
+                            <button class="update-btn" onclick="filterTable()">Update</button>
+                        </div>
+
+                        <!-- appointments table -->
+                        <div class="table-box">
+                            <div class="table-title">Appointment Details</div>
+                            <div class="table-scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Patient</th>
+                                            <th>Doctor</th>
+                                            <th>Hospital</th>
+                                            <th>Specialty</th>
+                                            <th>Select Date</th>
+                                            <th>Select Time</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="apptTbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- mobile bottom nav -->
+        <div class="bottom-nav" id="bottomNav">
+            <button class="bnav-btn active" id="bNavCal" onclick="showCalendar()">
+                <span>&#128197;</span>
+                <small>Calendar</small>
+            </button>
+            <button class="bnav-btn" id="bNavDash" onclick="showDashboard()">
+                <span>&#9783;</span>
+                <small>Dashboard</small>
+            </button>
+        </div>
+
+    </div>
+
+
+    <!-- booking modal -->
+    <div class="modal-bg" id="modalBg" onclick="outsideClick(event)">
+        <div class="modal-box">
+            <div class="modal-head">
+                <p id="modalHeading">Schedule Appointment</p>
+                <button onclick="closeModal()">&#10005;</button>
+            </div>
+
+            <div class="form-area">
+
+                <div class="field-group" id="grp_pname">
+                    <label>Patient Name <span>*</span></label>
+                    <div class="field-wrap" id="fw_pname">
+                        <i>&#128100;</i>
+                        <input type="text" id="inp_pname" placeholder="Patient Name" list="pnameList">
+                        <datalist id="pnameList"></datalist>
+                    </div>
+                    <small class="field-err" id="err_pname"></small>
+                </div>
+
+                <div class="field-group" id="grp_dname">
+                    <label>Doctor Name <span>*</span></label>
+                    <div class="field-wrap" id="fw_dname">
+                        <i>&#128104;</i>
+                        <input type="text" id="inp_dname" placeholder="Doctor Name" list="dnameList">
+                        <datalist id="dnameList"></datalist>
+                    </div>
+                    <small class="field-err" id="err_dname"></small>
+                </div>
+
+                <div class="field-group" id="grp_hosp">
+                    <label>Hospital Name <span>*</span></label>
+                    <div class="field-wrap" id="fw_hosp">
+                        <i>&#127973;</i>
+                        <input type="text" id="inp_hosp" placeholder="Hospital Name" list="hospList">
+                        <datalist id="hospList">
+                            <option value="Salus Center (General Hospital)">
+                            <option value="Ultracare (General Hospital)">
+                            <option value="City Medical Center">
+                            <option value="Apollo Hospital">
+                        </datalist>
+                    </div>
+                    <small class="field-err" id="err_hosp"></small>
+                </div>
+
+                <div class="field-group" id="grp_spec">
+                    <label>Specialty <span>*</span></label>
+                    <div class="field-wrap" id="fw_spec">
+                        <i>&#128203;</i>
+                        <select id="inp_spec">
+                            <option value="">Select Specialty</option>
+                            <option>Dermatology</option>
+                            <option>Cardiology</option>
+                            <option>Neurology</option>
+                            <option>Orthopedics</option>
+                            <option>Pediatrics</option>
+                            <option>General Medicine</option>
+                            <option>ENT</option>
+                            <option>Ophthalmology</option>
+                            <option>Gynecology</option>
+                            <option>Psychiatry</option>
+                        </select>
+                    </div>
+                    <small class="field-err" id="err_spec"></small>
+                </div>
+
+                <div class="field-group" id="grp_date">
+                    <label>Select Date <span>*</span></label>
+                    <div class="field-wrap" id="fw_date">
+                        <i>&#128198;</i>
+                        <input type="date" id="inp_date">
+                    </div>
+                    <small class="field-err" id="err_date"></small>
+                </div>
+
+                <div class="field-group" id="grp_time">
+                    <label>Select Time <span>*</span></label>
+                    <div class="field-wrap" id="fw_time">
+                        <i>&#128336;</i>
+                        <input type="time" id="inp_time">
+                    </div>
+                    <small class="field-err" id="err_time"></small>
+                </div>
+
+                <div class="field-group full-width">
+                    <label>Reason</label>
+                    <textarea id="inp_reason" placeholder="Reason for appointment..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+                <button class="save-btn" onclick="handleSave()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- small toast popup -->
+    <div class="toast-msg" id="toastMsg"></div>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
